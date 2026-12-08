@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%90%A7%3C/text%3E%3C/svg%3E">
+<meta name="robots" content="noindex, nofollow">
+<title>使用說明｜台文字幕聽打校對</title>
+<style>
+@font-face { font-family: "Huninn"; src: url("fonts/jf-openhuninn-2.0.ttf"); font-display: swap; }
+:root { --bg:#f6f3ec; --card:#fff; --ink:#2b2a27; --mute:#8a867c; --line:#e4dfd3; --accent:#c2562f; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.75 "Huninn", "PingFang TC", "Noto Sans TC", sans-serif; }
+main { max-width:760px; margin:0 auto; padding:40px 20px 100px; }
+a { color:var(--accent); }
+h1 { font-size:28px; line-height:1.3; margin:0 0 8px; }
+h2 { font-size:21px; margin:44px 0 10px; padding-top:14px; border-top:1px solid var(--line); }
+h3 { font-size:17px; margin:24px 0 6px; }
+.lead { color:var(--mute); margin:0 0 20px; }
+.cta { display:inline-block; background:var(--accent); color:#fff; text-decoration:none; padding:8px 20px; border-radius:10px; }
+.flow { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:18px 0; font-size:15px; }
+.flow span { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:3px 12px; }
+.flow i { color:var(--mute); font-style:normal; }
+.note { background:#fbf6ea; border-left:3px solid var(--accent); padding:10px 14px; border-radius:0 8px 8px 0; font-size:15px; margin:14px 0; }
+.prompt { position:relative; background:var(--card); border:1px solid var(--line); border-radius:10px; margin:12px 0; }
+.prompt pre { margin:0; padding:16px 16px 14px; white-space:pre-wrap; font:15px/1.7 "Huninn", "PingFang TC", sans-serif; }
+.prompt button { position:absolute; top:8px; right:8px; font:inherit; font-size:13px; border:1px solid var(--line); background:var(--bg); border-radius:6px; padding:2px 10px; cursor:pointer; }
+table { border-collapse:collapse; width:100%; font-size:15px; margin:10px 0; }
+td, th { border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+th { color:var(--mute); font-weight:normal; }
+kbd { background:#fff; border:1px solid var(--line); border-radius:4px; padding:0 6px; font-size:14px; font-family:inherit; }
+li { margin:4px 0; }
+footer { margin-top:60px; color:var(--mute); font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>台文字幕聽打校對｜使用說明</h1>
+<p class="lead">給想替台語影片、podcast 做台文字幕的人。</p>
+<p><a class="cta" href="./">打開校對頁 →</a></p>
+
+<h2>為什麼需要這個</h2>
+<p>現在的語音辨識（像 Whisper）遇到台語，多半會直接「翻成華語」，而且常常聽錯：「語言」變成「議員」、「台語日常」變成「代記日常」。拿來當字幕不能用，但它切好的時間軸是準的。</p>
+<p>我們做 AC脫殼 EP.39 時，來賓全程講台語。最後的做法是：</p>
+<div class="flow">
+  <span>① 語音辨識切時間軸</span><i>→</i>
+  <span>② AI 寫台文初稿</span><i>→</i>
+  <span>③ 人邊聽邊改</span><i>→</i>
+  <span>④ 匯出 SRT</span><i>→</i>
+  <span>⑤（選擇）翻成華語</span>
+</div>
+<p>AI 寫的初稿是用猜的，用字常常對，詞序和說法常常不對。但改一份初稿，比對著空白一句一句打快。這個頁面就是第 ③ 步用的工具。</p>
+
+<h2>① 先拿到時間軸字幕（SRT）</h2>
+<p>用語音辨識把音檔或影片檔轉成 SRT。內容會是華語，沒關係，我們只要它切好的時間軸。任選一種：</p>
+<ul>
+  <li><b>Whisper（我們用的方法）</b>：把影片檔直接交給 Whisper 辨識，輸出 SRT。會寫程式的話，可以用 OpenAI 的 Whisper，或 Groq 提供的 whisper-large-v3（速度快）。</li>
+  <li><b>不寫程式的 Whisper 軟體</b>：MacWhisper（Mac）、Buzz（Windows／Mac，免費開源）這類工具把 Whisper 包成一般軟體，選檔案、按辨識、匯出 SRT 就好，音檔留在自己電腦上處理。</li>
+  <li><b>剪輯軟體的自動字幕</b>：有些剪輯軟體內建自動字幕，可以匯出 SRT 的話也能用，例如剪映的「識別字幕」。剪映是中國公司字節跳動的產品，介意的話用上面兩種就好。</li>
+</ul>
+<div class="note">每一句最好在 2～8 秒之間。太長的句子邊聽邊打很累，可以先在字幕軟體或剪輯軟體裡切短再匯出。</div>
+
+<h2>② 請 AI 寫台文初稿</h2>
+<p>把下面這段提示詞複製到 ChatGPT、Claude、Gemini 都可以，最後面貼上第 ① 步的 SRT 內容。</p>
+
+<div class="prompt"><button data-copy="p1">複製</button><pre id="p1">你是熟悉台語的字幕編輯。下面是一段台語影片的字幕，是用語音辨識做的。因為辨識工具不懂台語，講者說的台語被翻成了華語，裡面還有同音錯字。
+
+請把每一句改寫成講者實際上用台語怎麼說，用台文漢字寫。
+
+規則：
+1. 編號和時間碼一個字都不要改，不要合併句子，也不要拆句。
+2. 用字照教育部《臺灣台語常用詞辭典》的推薦用字，例如：𪜶、佇、毋、欲、予、佮、遮、遐、袂、閣、矣、咧、揣、囥。
+3. 講者本來就夾雜的華語或英文，照原樣留著。
+4. 猜不出來的地方標〔?〕，不要硬湊。
+5. 只輸出 SRT，不要加任何說明。
+
+這段影片會出現的人名、專有名詞（沒有可以刪掉這行）：
+
+字幕如下：
+</pre></div>
+
+<h3>幾個讓初稿比較準的小技巧</h3>
+<ul>
+  <li><b>字幕很長就分批貼</b>：一次貼 150 句左右，不然 AI 容易寫到一半就停，或偷偷把句子併在一起。第二批開頭說「接續上一批，規則一樣」。</li>
+  <li><b>補人名和專有名詞</b>：語音辨識最常錯的就是這些，先告訴 AI 會省很多事。</li>
+  <li><b>檢查句數</b>：AI 交回來的 SRT 句數要跟原本一樣，少了就叫它補。</li>
+  <li><b>存成 .srt 檔</b>：把 AI 的回答整段貼進文字編輯器，存成「檔名.srt」（UTF-8 編碼）。</li>
+</ul>
+<div class="note">這一步 AI 聽不到聲音，它只是照華語的意思反推台語，所以初稿一定要靠人聽過、改過才能用。<br>
+能直接聽音檔的 AI（例如 Gemini）可以試試看把音檔和時間軸字幕一起給它，請它邊聽邊寫。我們還沒有實際比較過效果，做了也一樣要校對。</div>
+
+<h2>③ 在校對頁一句一句改</h2>
+<p>打開<a href="./">校對頁</a>，選三樣東西：</p>
+<table>
+  <tr><th>欄位</th><th>放什麼</th></tr>
+  <tr><td>音檔</td><td>原本的音檔或影片檔</td></tr>
+  <tr><td>台文初稿字幕</td><td>第 ② 步 AI 寫的 SRT。沒有初稿的話，放第 ① 步的華語 SRT，就從零開始打</td></tr>
+  <tr><td>參考字幕（選填）</td><td>第 ① 步的華語 SRT。會用灰字顯示在每一句上面，聽不懂時可以對照意思</td></tr>
+</table>
+
+<h3>操作方式</h3>
+<table>
+  <tr><td><kbd>Enter</kbd></td><td>這句改好了，跳到下一句並自動播放</td></tr>
+  <tr><td><kbd>Shift</kbd> + <kbd>Enter</kbd></td><td>回上一句</td></tr>
+  <tr><td><kbd>Esc</kbd></td><td>這句再聽一次</td></tr>
+  <tr><td><kbd>Alt</kbd> + <kbd>Enter</kbd></td><td>略過這句（例如主持人講華語、不用改的句子）</td></tr>
+  <tr><td>打 <kbd>/</kbd></td><td>一句太長、想拆成兩條字幕時，在要斷開的地方打「/」，匯出時會照字數自動分配時間</td></tr>
+  <tr><td>打 <kbd>？？</kbd></td><td>聽不清楚的地方先標起來，之後再回頭處理</td></tr>
+  <tr><td>點時間</td><td>播放那一句</td></tr>
+</table>
+<ul>
+  <li><b>棕色字</b>是還沒動過的初稿，改過或按了 Enter 就會變黑字。</li>
+  <li>上方有常用台文字的按鈕（𪜶、佇、毋⋯），一般輸入法打不出來的字點一下就好。也可以加自己常用的字。</li>
+  <li>聽不清楚可以把速度調到 0.75 或 0.9。</li>
+  <li>查用字可以用<a href="https://sutian.moe.edu.tw/" target="_blank" rel="noopener">教育部臺灣台語常用詞辭典</a>，華語、台語兩邊都能查。</li>
+</ul>
+
+<h3>存檔</h3>
+<p>每打一個字都會自動存在<b>這台電腦的這個瀏覽器</b>裡。關掉再打開，首頁會列出做到一半的專案，按「繼續」再選一次音檔就能接著做（瀏覽器不會記住音檔本身）。</p>
+<div class="note">換電腦、換瀏覽器、清除瀏覽器資料，進度就會不見。做到一個段落記得按「匯出進度檔」備份，之後可以在首頁最下面載入。</div>
+
+<h2>④ 匯出 SRT</h2>
+<p>按右上角「匯出 SRT」，會下載一個「檔名.台文.srt」。常見的剪輯軟體（Premiere、DaVinci Resolve 等）都能匯入 SRT 字幕檔，YouTube 也可以直接上傳當字幕。</p>
+<p>還沒按 Enter 確認的句子，匯出時會用畫面上目前的字（可能還是初稿），匯出前頁面會提醒還剩幾句。</p>
+
+<h2>⑤（選擇）翻成華語字幕</h2>
+<p>想給聽不懂台語的觀眾看，可以把校對好的台文 SRT 再交給 AI 翻成華語，做成第二條字幕：</p>
+
+<div class="prompt"><button data-copy="p2">複製</button><pre id="p2">下面是一份台文字幕（SRT）。請翻成自然的台灣華語，給聽不懂台語的觀眾看。
+
+規則：
+1. 編號和時間碼不要改，句數要跟原本一樣。
+2. 意思翻對就好，不要逐字翻；台語特有的說法，換成華語常用的講法。
+3. 原本就是華語或英文的句子照抄。
+4. 只輸出 SRT，不要加任何說明。
+
+字幕如下：
+</pre></div>
+<p>我們在 EP.39 的做法是：影片畫面上燒台文字幕，YouTube 的 CC 字幕放華語版，兩種觀眾都照顧到。</p>
+
+<h2>隱私</h2>
+<ul>
+  <li>音檔只在你的瀏覽器裡播放，不會上傳到任何地方。</li>
+  <li>打的字只存在你自己的瀏覽器，我們看不到。</li>
+  <li>第 ② 步和第 ⑤ 步是你自己把字幕貼給 AI 服務，內容會送到那家公司，請依各家的隱私規定判斷能不能貼。</li>
+</ul>
+
+<footer>
+  這個工具整理自 <a href="https://www.instagram.com/actalkabout/" target="_blank" rel="noopener">AC脫殼（AC Talk）</a> podcast 製作 EP.39 台文字幕的方法。<br>
+  字型：<a href="https://github.com/justfont/open-huninn-font" target="_blank" rel="noopener">jf open 粉圓</a>（SIL Open Font License 1.1，<a href="fonts/OFL.txt">授權條款</a>）。
+</footer>
+
+</main>
+<script>
+document.querySelectorAll("[data-copy]").forEach((b) => b.onclick = async () => {
+  const text = document.getElementById(b.dataset.copy).innerText;
+  try { await navigator.clipboard.writeText(text); b.textContent = "已複製"; }
+  catch { const r = document.createRange(); r.selectNodeContents(document.getElementById(b.dataset.copy)); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = "已選取，按 ⌘C"; }
+  setTimeout(() => b.textContent = "複製", 1800);
+});
+</script>
+</body>
+</html>

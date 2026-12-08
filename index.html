@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%90%A7%3C/text%3E%3C/svg%3E">
+<meta name="robots" content="noindex, nofollow">
+<title>台文字幕聽打校對</title>
+<style>
+@font-face { font-family: "Huninn"; src: url("fonts/jf-openhuninn-2.0.ttf"); font-display: swap; }
+:root { --bg:#f6f3ec; --card:#fff; --ink:#2b2a27; --mute:#8a867c; --line:#e4dfd3; --accent:#c2562f; --ok:#3d8a5a; --draft:#7d6a52; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 "Huninn", "PingFang TC", "Noto Sans TC", sans-serif; }
+a { color:var(--accent); }
+button, input, select { font:inherit; }
+button { font-size:14px; border:1px solid var(--line); background:var(--card); border-radius:8px; padding:4px 10px; cursor:pointer; color:var(--ink); }
+button:hover { border-color:var(--mute); }
+button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+button:disabled { opacity:.4; cursor:default; }
+
+/* 開始畫面 */
+#start { max-width:760px; margin:0 auto; padding:40px 20px 80px; }
+#start h1 { font-size:26px; margin:0 0 6px; }
+#start .lead { color:var(--mute); margin:0 0 28px; }
+.step { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:14px; }
+.step h2 { font-size:16px; margin:0 0 4px; }
+.step p { margin:0 0 10px; color:var(--mute); font-size:14px; }
+.step .file { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.step .name { font-size:14px; color:var(--ok); }
+.step.need h2::after { content:"（必要）"; color:var(--accent); font-size:13px; font-weight:normal; }
+.step.opt h2::after { content:"（選填）"; color:var(--mute); font-size:13px; font-weight:normal; }
+#go { font-size:16px; padding:8px 22px; margin-top:6px; }
+#recent { margin-top:30px; }
+#recent h2 { font-size:15px; color:var(--mute); }
+#recent .item { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 0; border-top:1px solid var(--line); font-size:14px; }
+#recent .item small { color:var(--mute); }
+.drop { outline:2px dashed var(--accent); outline-offset:-6px; }
+
+/* 校對畫面 */
+#app { display:none; }
+header { position:sticky; top:0; z-index:5; background:var(--bg); border-bottom:1px solid var(--line); padding:10px 20px; }
+.bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; max-width:980px; margin:0 auto; }
+.bar h1 { font-size:17px; margin:0 10px 0 0; max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.prog { color:var(--mute); font-size:14px; min-width:120px; }
+.prog b { color:var(--ink); }
+.sp { flex:1; }
+.pal { display:flex; flex-wrap:wrap; gap:4px; max-width:980px; margin:8px auto 0; align-items:center; }
+.pal button { padding:2px 8px; font-size:16px; }
+.pal input { width:150px; font-size:13px; padding:3px 6px; border:1px solid var(--line); border-radius:6px; }
+.help { max-width:980px; margin:6px auto 0; color:var(--mute); font-size:13px; }
+.help kbd { background:#fff; border:1px solid var(--line); border-radius:4px; padding:0 5px; font-size:12px; }
+main { max-width:980px; margin:0 auto; padding:12px 20px 60vh; }
+.row { display:grid; grid-template-columns:64px 1fr 64px; gap:10px; align-items:start; padding:8px 10px; border-radius:10px; border:1px solid transparent; }
+.row + .row { margin-top:2px; }
+.row.cur { background:var(--card); border-color:var(--accent); box-shadow:0 2px 10px rgba(0,0,0,.06); }
+.row.skip { opacity:.5; }
+.row.skip.cur { opacity:1; }
+.t { font-size:12px; color:var(--mute); padding-top:6px; cursor:pointer; user-select:none; }
+.t .n { display:block; }
+.ref { font-size:13px; color:var(--mute); margin-bottom:2px; }
+textarea { width:100%; font:inherit; font-size:18px; line-height:1.45; border:1px solid var(--line); border-radius:8px; padding:5px 8px; resize:none; overflow:hidden; background:#fffdf8; color:var(--ink); }
+textarea.draft { color:var(--draft); background:#fbf6ea; }
+textarea:focus { outline:2px solid var(--accent); outline-offset:-1px; background:#fff; }
+.st { padding-top:6px; text-align:right; }
+.st button { font-size:12px; padding:1px 6px; }
+.done { color:var(--ok); font-weight:bold; }
+.hide-skip .row.skip { display:none; }
+.toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:var(--ink); color:#fff; padding:8px 16px; border-radius:20px; font-size:14px; opacity:0; transition:opacity .25s; pointer-events:none; }
+.toast.show { opacity:1; }
+</style>
+</head>
+<body>
+
+<!-- ───────── 開始畫面 ───────── -->
+<section id="start">
+  <h1>台文字幕聽打校對</h1>
+  <p class="lead">一句一句聽，把 AI 猜的台文初稿改成講者真正講的話，最後匯出 SRT 字幕。　<a href="guide.html">第一次用？看使用說明 →</a></p>
+
+  <div class="step need" id="dropAudio">
+    <h2>1. 音檔</h2>
+    <p>mp3、m4a、wav 都可以，也可以直接選影片檔。檔案只在你的瀏覽器裡播放，不會上傳。</p>
+    <div class="file"><input type="file" id="fAudio" accept="audio/*,video/*"><span class="name" id="nAudio"></span></div>
+  </div>
+
+  <div class="step need" id="dropDraft">
+    <h2>2. 台文初稿字幕（SRT）</h2>
+    <p>請 AI 寫好的台文初稿。還沒有初稿的話，先放語音辨識出來的華語 SRT 也可以，就從零開始打。</p>
+    <div class="file"><input type="file" id="fDraft" accept=".srt,text/plain"><span class="name" id="nDraft"></span></div>
+  </div>
+
+  <div class="step opt" id="dropRef">
+    <h2>3. 參考字幕（SRT）</h2>
+    <p>語音辨識出來的華語字幕。每一句上方會用灰字顯示，聽不出來的時候可以對照意思。</p>
+    <div class="file"><input type="file" id="fRef" accept=".srt,text/plain"><span class="name" id="nRef"></span></div>
+  </div>
+
+  <button id="go" class="primary" disabled>開始校對</button>
+
+  <div id="recent"></div>
+
+  <p style="margin-top:36px;font-size:13px;color:var(--mute)">
+    也可以載入之前匯出的進度檔（.json）接著做：<input type="file" id="fJson" accept=".json,application/json">
+  </p>
+</section>
+
+<!-- ───────── 校對畫面 ───────── -->
+<section id="app">
+  <header>
+    <div class="bar">
+      <h1 id="title"></h1>
+      <span class="prog" id="prog"></span>
+      <span>速度
+        <button data-rate="0.75">0.75</button><button data-rate="0.9">0.9</button><button data-rate="1" class="on">1</button><button data-rate="1.15">1.15</button>
+      </span>
+      <button id="jump">下一句未完成</button>
+      <button id="toggleSkip">隱藏略過的句子</button>
+      <span class="sp"></span>
+      <button id="saveJson">匯出進度檔</button>
+      <button id="saveSrt" class="primary">匯出 SRT</button>
+      <button id="back">回首頁</button>
+    </div>
+    <div class="pal" id="pal"></div>
+    <div class="help">
+      點時間就播放。<kbd>Enter</kbd> 完成並跳下一句　<kbd>Shift</kbd>+<kbd>Enter</kbd> 上一句　<kbd>Esc</kbd> 重聽　<kbd>Alt</kbd>+<kbd>Enter</kbd> 略過這句
+      　要拆成兩條字幕就打 <kbd>/</kbd>　聽不清楚打 <kbd>？？</kbd>　<span style="color:var(--draft)">棕色字＝還沒改過的初稿</span>。自動存在這台電腦的瀏覽器。
+    </div>
+  </header>
+  <main id="list"></main>
+</section>
+
+<audio id="au" preload="auto"></audio>
+<div class="toast" id="toast"></div>
+
+<script>
+// ───────── 工具 ─────────
+const $ = (id) => document.getElementById(id);
+const DEFAULT_PAL = "𪜶 佇 毋 欲 予 佮 遮 遐 敢 袂 閣 矣 咧 恁 阮 揣 囥 䆀 𠢕 𤆬 紲 攏 啥物 代誌 時陣 共 嘛 著 較 濟 足 欸 啊 ê";
+const PAL_KEY = "taibun:pal";
+const INDEX_KEY = "taibun:projects";
+
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 2200); }
+function fmt(t) { const m = Math.floor(t / 60), s = Math.floor(t % 60); return m + ":" + String(s).padStart(2, "0"); }
+function srtTime(t) {
+  const ms = Math.max(0, Math.round(t * 1000));
+  const h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000), s = Math.floor(ms % 60000 / 1000), r = ms % 1000;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")},${String(r).padStart(3, "0")}`;
+}
+function parseSrt(txt) {
+  const out = [];
+  const re = /(\d+):(\d{1,2}):(\d{1,2})[,.](\d{1,3})\s*-->\s*(\d+):(\d{1,2}):(\d{1,2})[,.](\d{1,3})/;
+  for (const block of txt.replace(/\r/g, "").replace(/^﻿/, "").split(/\n\s*\n/)) {
+    const lines = block.split("\n").map((l) => l.trim()).filter(Boolean);
+    const k = lines.findIndex((l) => re.test(l));
+    if (k < 0) continue;
+    const m = lines[k].match(re);
+    const sec = (h, mi, s, ms) => +h * 3600 + +mi * 60 + +s + +ms.padEnd(3, "0") / 1000;
+    out.push({ s: sec(m[1], m[2], m[3], m[4]), e: sec(m[5], m[6], m[7], m[8]), text: lines.slice(k + 1).join(" ") });
+  }
+  return out;
+}
+function readText(file) { return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsText(file, "utf-8"); }); }
+function hash(str) { let h = 5381; for (let i = 0; i < str.length; i++) h = (h * 33 ^ str.charCodeAt(i)) >>> 0; return h.toString(36); }
+function baseName(n) { return (n || "字幕").replace(/\.[^.]+$/, ""); }
+function download(name, text, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+// ───────── 專案資料 ─────────
+// P = { id, title, audioName, cues:[{s,e,ref,draft}], rec:{ [i]: {t, done, skip} }, updated }
+let P = null, audioFile = null, draftCues = null, refCues = null;
+
+function listProjects() { return JSON.parse(localStorage.getItem(INDEX_KEY) || "[]"); }
+function saveProject() {
+  P.updated = Date.now();
+  try {
+    localStorage.setItem("taibun:p:" + P.id, JSON.stringify(P));
+    const idx = listProjects().filter((x) => x.id !== P.id);
+    idx.unshift({ id: P.id, title: P.title, audioName: P.audioName, n: P.cues.length, updated: P.updated });
+    localStorage.setItem(INDEX_KEY, JSON.stringify(idx.slice(0, 20)));
+  } catch (e) { toast("瀏覽器空間不夠，請先匯出進度檔備份"); }
+  prog();
+}
+function loadProject(id) { return JSON.parse(localStorage.getItem("taibun:p:" + id) || "null"); }
+
+// 草稿與參考字幕對齊：句數一樣就一句對一句，不一樣就用時間重疊去湊
+function buildCues(draft, ref) {
+  const base = draft && draft.length ? draft : ref;
+  if (!draft || !draft.length) return base.map((c) => ({ s: c.s, e: c.e, ref: c.text, draft: "" }));
+  if (!ref || !ref.length) return base.map((c) => ({ s: c.s, e: c.e, ref: "", draft: c.text }));
+  if (ref.length === draft.length) return draft.map((c, i) => ({ s: c.s, e: c.e, ref: ref[i].text, draft: c.text }));
+  return draft.map((c) => {
+    const ov = ref.filter((r) => Math.min(r.e, c.e) - Math.max(r.s, c.s) > Math.min(0.3, (r.e - r.s) / 2));
+    return { s: c.s, e: c.e, ref: ov.map((r) => r.text).join(" "), draft: c.text };
+  });
+}
+
+// ───────── 開始畫面 ─────────
+function refreshGo() { $("go").disabled = !(audioFile && (draftCues || refCues)); }
+async function pickSrt(file, which) {
+  const cues = parseSrt(await readText(file));
+  if (!cues.length) { toast("讀不到字幕，確認是 SRT 格式"); return; }
+  if (which === "draft") { draftCues = cues; $("nDraft").textContent = `✓ ${file.name}（${cues.length} 句）`; }
+  else { refCues = cues; $("nRef").textContent = `✓ ${file.name}（${cues.length} 句）`; }
+  refreshGo();
+}
+function pickAudio(file) { audioFile = file; $("nAudio").textContent = "✓ " + file.name; refreshGo(); }
+$("fAudio").onchange = (e) => e.target.files[0] && pickAudio(e.target.files[0]);
+$("fDraft").onchange = (e) => e.target.files[0] && pickSrt(e.target.files[0], "draft");
+$("fRef").onchange = (e) => e.target.files[0] && pickSrt(e.target.files[0], "ref");
+// 拖放
+[["dropAudio", (f) => pickAudio(f)], ["dropDraft", (f) => pickSrt(f, "draft")], ["dropRef", (f) => pickSrt(f, "ref")]].forEach(([id, fn]) => {
+  const el = $(id);
+  el.addEventListener("dragover", (e) => { e.preventDefault(); el.classList.add("drop"); });
+  el.addEventListener("dragleave", () => el.classList.remove("drop"));
+  el.addEventListener("drop", (e) => { e.preventDefault(); el.classList.remove("drop"); e.dataTransfer.files[0] && fn(e.dataTransfer.files[0]); });
+});
+
+$("go").onclick = () => {
+  const cues = buildCues(draftCues, refCues);
+  const id = hash(audioFile.name + "|" + cues.length + "|" + cues.slice(0, 5).map((c) => c.draft + c.ref).join(""));
+  const old = loadProject(id);
+  if (old && !confirm(`這個音檔之前做過（${Object.values(old.rec).filter((r) => r.done).length} 句已完成）。\n按「確定」接著做，按「取消」用這次選的字幕重新開始。`)) {
+    P = { id, title: baseName(audioFile.name), audioName: audioFile.name, cues, rec: {} };
+  } else {
+    P = old || { id, title: baseName(audioFile.name), audioName: audioFile.name, cues, rec: {} };
+  }
+  openApp();
+};
+
+function renderRecent() {
+  const idx = listProjects();
+  if (!idx.length) { $("recent").innerHTML = ""; return; }
+  $("recent").innerHTML = "<h2>做到一半的專案（存在這台電腦）</h2>" + idx.map((x) => {
+    const p = loadProject(x.id); if (!p) return "";
+    const done = Object.values(p.rec).filter((r) => r.done).length;
+    return `<div class="item"><span>${x.title}<br><small>${done} / ${x.n} 句完成．${new Date(x.updated).toLocaleString("zh-TW")}</small></span>
+      <span><button data-cont="${x.id}">繼續</button> <button data-del="${x.id}">刪除</button></span></div>`;
+  }).join("");
+}
+$("recent").onclick = (e) => {
+  const c = e.target.dataset.cont, d = e.target.dataset.del;
+  if (d && confirm("刪除這個專案的進度？（刪了就找不回來，建議先匯出進度檔）")) {
+    localStorage.removeItem("taibun:p:" + d);
+    localStorage.setItem(INDEX_KEY, JSON.stringify(listProjects().filter((x) => x.id !== d)));
+    renderRecent();
+  }
+  if (c) resumeWithAudio(loadProject(c));
+};
+// 接續做：瀏覽器不會記住音檔，要重新選一次
+function resumeWithAudio(p) {
+  const inp = document.createElement("input"); inp.type = "file"; inp.accept = "audio/*,video/*";
+  toast(`請選音檔：${p.audioName}`);
+  inp.onchange = () => {
+    const f = inp.files[0]; if (!f) return;
+    if (f.name !== p.audioName && !confirm(`選的檔名（${f.name}）跟當初的（${p.audioName}）不一樣，確定要用這個嗎？`)) return;
+    audioFile = f; P = p; openApp();
+  };
+  inp.click();
+}
+$("fJson").onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const p = JSON.parse(await readText(f));
+    if (!p.cues || !p.rec) throw 0;
+    p.id = p.id || hash(JSON.stringify(p.cues).slice(0, 2000));
+    resumeWithAudio(p);
+  } catch { toast("這不是本頁匯出的進度檔"); }
+};
+
+// ───────── 校對畫面 ─────────
+const au = $("au");
+let cur = -1, stopAt = null, els = [];
+
+function rec(i) { return P.rec[i] || (P.rec[i] = {}); }
+function textOf(i) { const r = P.rec[i]; return r && r.t !== undefined ? r.t : P.cues[i].draft; }
+function prog() {
+  if (!P) return;
+  const live = P.cues.map((_, i) => i).filter((i) => !(P.rec[i] || {}).skip);
+  const done = live.filter((i) => (P.rec[i] || {}).done).length;
+  $("prog").innerHTML = `<b>${done}</b> / ${live.length} 句完成`;
+}
+
+function openApp() {
+  au.src = URL.createObjectURL(audioFile);
+  $("start").style.display = "none"; $("app").style.display = "block";
+  $("title").textContent = P.title; document.title = P.title + "｜台文聽打";
+  renderPal(); renderList(); saveProject();
+  const first = P.cues.findIndex((_, i) => !(P.rec[i] || {}).done && !(P.rec[i] || {}).skip);
+  focusRow(first < 0 ? 0 : first, false);
+}
+$("back").onclick = () => { au.pause(); P = null; $("app").style.display = "none"; $("start").style.display = "block"; renderRecent(); };
+
+function renderList() {
+  const list = $("list"); list.innerHTML = ""; els = [];
+  P.cues.forEach((c, i) => {
+    const row = document.createElement("div"); row.className = "row";
+    row.innerHTML = `<div class="t"><span class="n">#${i + 1}</span>${fmt(c.s)}</div>
+      <div>${c.ref ? `<div class="ref"></div>` : ""}<textarea rows="1" spellcheck="false"></textarea></div>
+      <div class="st"><span class="mark"></span><br><button class="sk">略過</button></div>`;
+    if (c.ref) row.querySelector(".ref").textContent = c.ref;
+    const ta = row.querySelector("textarea");
+    ta.value = textOf(i);
+    ta.addEventListener("focus", () => { if (cur !== i) focusRow(i, true, true); });
+    ta.addEventListener("input", () => { rec(i).t = ta.value; ta.classList.remove("draft"); grow(ta); saveProject(); });
+    ta.addEventListener("keydown", (e) => onKey(e, i));
+    row.querySelector(".t").onclick = () => focusRow(i, true);
+    row.querySelector(".sk").onclick = () => { toggleSkip(i); };
+    list.appendChild(row); els.push(row); paint(i);
+  });
+  requestAnimationFrame(() => els.forEach((r) => grow(r.querySelector("textarea"))));
+}
+function grow(ta) { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; }
+function paint(i) {
+  const r = P.rec[i] || {}, row = els[i]; if (!row) return;
+  row.classList.toggle("skip", !!r.skip);
+  row.querySelector("textarea").classList.toggle("draft", r.t === undefined && !r.done && !!P.cues[i].draft);
+  row.querySelector(".mark").innerHTML = r.skip ? "略過" : r.done ? '<span class="done">✓</span>' : "";
+  row.querySelector(".sk").textContent = r.skip ? "取消略過" : "略過";
+}
+function toggleSkip(i) { const r = rec(i); r.skip = !r.skip; paint(i); saveProject(); }
+
+function focusRow(i, play = true, fromFocus = false) {
+  if (i < 0 || i >= P.cues.length) return;
+  if (cur >= 0 && els[cur]) els[cur].classList.remove("cur");
+  cur = i; const row = els[i]; row.classList.add("cur");
+  const ta = row.querySelector("textarea");
+  if (!fromFocus) { ta.focus({ preventScroll: true }); const L = ta.value.length; ta.setSelectionRange(L, L); }
+  row.scrollIntoView({ block: "center", behavior: "smooth" });
+  if (play) playRow(i);
+}
+function playRow(i) {
+  const c = P.cues[i];
+  au.currentTime = Math.max(0, c.s - 0.1); stopAt = c.e + 0.15;
+  au.play().catch(() => {});
+}
+(function tick() { if (stopAt !== null && !au.paused && au.currentTime >= stopAt) { au.pause(); stopAt = null; } requestAnimationFrame(tick); })();
+
+function nextLive(i, dir) { let j = i + dir; while (j >= 0 && j < P.cues.length && (P.rec[j] || {}).skip && document.body.classList.contains("hide-skip")) j += dir; return j; }
+function onKey(e, i) {
+  if (e.key === "Enter" && e.altKey) { e.preventDefault(); toggleSkip(i); focusRow(nextLive(i, 1)); return; }
+  if (e.key === "Enter" && e.shiftKey) { e.preventDefault(); focusRow(nextLive(i, -1)); return; }
+  if (e.key === "Enter") {
+    e.preventDefault();
+    const r = rec(i); r.t = els[i].querySelector("textarea").value; r.done = true; paint(i); saveProject();
+    focusRow(nextLive(i, 1)); return;
+  }
+  if (e.key === "Escape") { e.preventDefault(); playRow(i); }
+}
+
+$("jump").onclick = () => {
+  const n = P.cues.length;
+  for (let k = 1; k <= n; k++) { const j = (cur + k) % n; const r = P.rec[j] || {}; if (!r.done && !r.skip) return focusRow(j); }
+  toast("全部完成了 🎉");
+};
+$("toggleSkip").onclick = (e) => { const on = document.body.classList.toggle("hide-skip"); e.target.textContent = on ? "顯示略過的句子" : "隱藏略過的句子"; };
+document.querySelectorAll("[data-rate]").forEach((b) => b.onclick = () => {
+  document.querySelectorAll("[data-rate]").forEach((x) => x.classList.remove("on")); b.classList.add("on");
+  au.playbackRate = +b.dataset.rate; au.preservesPitch = true;
+  if (cur >= 0) els[cur].querySelector("textarea").focus();
+});
+
+// 常用字按鈕（可自訂）
+function renderPal() {
+  const chars = (localStorage.getItem(PAL_KEY) || DEFAULT_PAL).split(/\s+/).filter(Boolean);
+  const pal = $("pal"); pal.innerHTML = "";
+  chars.forEach((ch) => {
+    const b = document.createElement("button"); b.textContent = ch;
+    b.onmousedown = (e) => e.preventDefault();
+    b.onclick = () => insert(ch); pal.appendChild(b);
+  });
+  const inp = document.createElement("input"); inp.placeholder = "＋加常用字（空格分隔）";
+  inp.onkeydown = (e) => { if (e.key === "Enter" && inp.value.trim()) { localStorage.setItem(PAL_KEY, chars.concat(inp.value.trim().split(/\s+/)).join(" ")); renderPal(); } };
+  pal.appendChild(inp);
+  const rs = document.createElement("button"); rs.textContent = "還原"; rs.title = "還原預設常用字";
+  rs.onclick = () => { localStorage.removeItem(PAL_KEY); renderPal(); }; pal.appendChild(rs);
+}
+function insert(ch) {
+  if (cur < 0) return; const ta = els[cur].querySelector("textarea");
+  const a = ta.selectionStart, b = ta.selectionEnd;
+  ta.value = ta.value.slice(0, a) + ch + ta.value.slice(b); ta.setSelectionRange(a + ch.length, a + ch.length);
+  ta.dispatchEvent(new Event("input")); ta.focus();
+}
+
+// ───────── 匯出 ─────────
+// 「/」拆成兩條字幕，時間照字數比例分
+function exportSrt() {
+  const out = [];
+  P.cues.forEach((c, i) => {
+    const r = P.rec[i] || {};
+    const txt = (r.t !== undefined ? r.t : c.draft || c.ref).trim();
+    if (!txt) return;
+    const parts = txt.split("/").map((s) => s.trim()).filter(Boolean);
+    const w = parts.map((p) => Math.max(1, p.replace(/\s/g, "").length)), tot = w.reduce((a, b) => a + b, 0);
+    let t = c.s;
+    parts.forEach((p, k) => { const e = k === parts.length - 1 ? c.e : t + (c.e - c.s) * w[k] / tot; out.push([t, e, p]); t = e; });
+  });
+  return out.map(([s, e, t], k) => `${k + 1}\n${srtTime(s)} --> ${srtTime(e)}\n${t}\n`).join("\n");
+}
+$("saveSrt").onclick = () => {
+  const undone = P.cues.filter((_, i) => !(P.rec[i] || {}).done && !(P.rec[i] || {}).skip).length;
+  if (undone && !confirm(`還有 ${undone} 句沒按 Enter 確認，沒確認的句子會用目前畫面上的字（可能是初稿）。要匯出嗎？`)) return;
+  download(P.title + ".台文.srt", exportSrt(), "application/x-subrip");
+};
+$("saveJson").onclick = () => download(P.title + ".進度.json", JSON.stringify(P), "application/json");
+
+renderRecent();
+</script>
+</body>
+</html>
